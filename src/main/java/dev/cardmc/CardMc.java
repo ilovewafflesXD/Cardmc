@@ -131,7 +131,8 @@ public final class CardMc {
 
     private static void printHelp(PrintStream out) {
         out.println("Usage: java -jar cardmc.jar [--directory <path>] [--check-compatibility]");
-        out.println("Starts a Minecraft Java Edition 1.21.11 server using files in the current directory by default.");
+        out.printf("Starts a Minecraft Java Edition %s server using files in the current directory by default.%n",
+                BuildTarget.current().version());
         out.println("--check-compatibility  Inspect extension JAR descriptors without starting the server or loading code.");
     }
 }

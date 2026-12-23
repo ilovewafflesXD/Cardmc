@@ -1,7 +1,7 @@
 package dev.cardmc.server;
 
 import net.kyori.adventure.text.Component;
-import net.minestom.server.Auth;
+import dev.cardmc.BuildTarget;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.GameMode;
@@ -12,7 +12,6 @@ import net.minestom.server.event.server.ServerListPingEvent;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.instance.LightingChunk;
 import net.minestom.server.instance.block.Block;
-import net.minestom.server.ping.Status;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -64,7 +63,8 @@ public final class CardMcServer implements AutoCloseable {
             throw new IllegalArgumentException("Offline mode requires a loopback server-ip, such as 127.0.0.1");
         }
         System.setProperty("minestom.shutdown-on-signal", "false");
-        MinecraftServer engine = MinecraftServer.init(settings.onlineMode() ? new Auth.Online() : new Auth.Offline());
+        BuildTarget.current().verifyProtocol(MinecraftServer.PROTOCOL_VERSION);
+        MinecraftServer engine = EnginePlatform.initialize(settings.onlineMode());
         try {
             MinecraftServer.setBrandName("CardMC");
             return new CardMcServer(settings, engine, new InetSocketAddress(host, settings.serverPort()));
@@ -98,10 +98,8 @@ public final class CardMcServer implements AutoCloseable {
     }
 
     private void onPing(ServerListPingEvent event) {
-        event.setStatus(Status.builder(event.getStatus())
-                .description(Component.text(settings.motd()))
-                .playerInfo(MinecraftServer.getConnectionManager().getOnlinePlayerCount(), settings.maxPlayers())
-                .build());
+        EnginePlatform.setStatus(event, Component.text(settings.motd()),
+                MinecraftServer.getConnectionManager().getOnlinePlayerCount(), settings.maxPlayers());
     }
 
     private void onConfiguration(AsyncPlayerConfigurationEvent event) {

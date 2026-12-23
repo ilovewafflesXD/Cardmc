@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.tools.ToolProvider;
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -139,14 +138,11 @@ class PluginManagerTest {
                 }
                 """);
         Path classes = Files.createDirectory(temp.resolve("fixture-classes"));
-        String classpath = classpathEntry(CardPlugin.class) + File.pathSeparator + classpathEntry(EventNode.class);
+        String classpath = System.getProperty("cardmc.test.classpath", System.getProperty("java.class.path"));
         var compiler = ToolProvider.getSystemJavaCompiler();
         assertEquals(0, compiler.run(null, null, null, "-classpath", classpath, "-d", classes.toString(),
                 source.toString()));
         return Files.readAllBytes(classes.resolve("example/SamplePlugin.class"));
     }
 
-    private static Path classpathEntry(Class<?> type) throws Exception {
-        return Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
-    }
 }
