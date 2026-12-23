@@ -1,0 +1,7 @@
+.gradle/
+/build/
+/server.properties
+/plugins/
+/mods/
+
+/run/
